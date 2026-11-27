@@ -1,0 +1,72 @@
+// Package tellerfix is the patched twin of exhibit 4: the desk accepts only
+// its own canonical teller type.
+package tellerfix
+
+import (
+	"chain"
+	"chain/banker"
+)
+
+type Teller interface {
+	BalanceOf(addr address) int64
+	Charge(addr address, amount int64)
+}
+
+// teller is the only canonical implementer. It is unexported, so no external
+// package can declare a type that passes the assertion below.
+type teller struct {
+	balances map[address]int64
+}
+
+func (t *teller) BalanceOf(addr address) int64 {
+	return t.balances[addr]
+}
+
+func (t *teller) Charge(addr address, amount int64) {
+	t.balances[addr] -= amount
+}
+
+// NewTeller is the only constructor of a canonical teller.
+func NewTeller() Teller {
+	return &teller{balances: map[address]int64{}}
+}
+
+var credit = map[address]int64{}
+
+func Draw(cur realm, t Teller, amount int64) {
+	if amount <= 0 {
+		panic("draw: amount must be positive")
+	}
+	if _, ok := t.(*teller); !ok {
+		panic("draw: not a canonical teller")
+	}
+	caller := cur.Previous().Address()
+	if t.BalanceOf(caller) < amount {
+		panic("draw: teller reports insufficient balance")
+	}
+	t.Charge(caller, amount)
+	credit[caller] += amount
+}
+
+func CashOut(cur realm) {
+	caller := cur.Previous().Address()
+	amt := credit[caller]
+	if amt <= 0 {
+		panic("cashout: nothing to pay")
+	}
+	credit[caller] = 0
+	banker.NewBanker(banker.BankerTypeRealmSend, cur).SendCoins(
+		cur.Address(),
+		caller,
+		chain.Coins{{Denom: "ugnot", Amount: amt}},
+	)
+}
+
+func CreditOf(addr address) int64 {
+	return credit[addr]
+}
+
+func Render(path string) string {
+	return "# The Credit Desk (sealed)\n\n" +
+		"The patched exhibit. Only the canonical teller is accepted.\n"
+}

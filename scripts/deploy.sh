@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Submit every Cutpurse package to a Gno chain in dependency order.
+#
+#   ADDR=g1... ./scripts/deploy.sh
+#   REMOTE=https://rpc.onyx.testnets.gno.land:443 CHAINID=onyx-1 ADDR=g1... ./scripts/deploy.sh
+#
+# On a chain with code_submission_policy=inert (Onyx), a package is stored but
+# stays inert until the chain's approver enables it. This script waits for the
+# package to answer a qfile query, and reports anything still pending.
+set -uo pipefail
+
+REMOTE="${REMOTE:-https://rpc.onyx.testnets.gno.land:443}"
+CHAINID="${CHAINID:-onyx-1}"
+KEY="${KEY:-cutpurse}"
+GAS_FEE="${GAS_FEE:-1000000ugnot}"
+GAS_WANTED="${GAS_WANTED:-10000000}"
+MAX_DEPOSIT="${MAX_DEPOSIT:-100000000ugnot}"
+WAIT_SECS="${WAIT_SECS:-90}"
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+if [ -z "${ADDR:-}" ]; then
+  echo "ADDR is required: the deployer address used in every package path" >&2
+  exit 2
+fi
+
+PKGS=(
+  "p vaultbox"
+  "p evil"
+  "r tavern"
+  "r tavernfix"
+  "r ledger"
+  "r ledgerfix"
+  "r hook"
+  "r hookfix"
+  "r teller"
+  "r tellerfix"
+  "r attacker"
+)
+
+pass="$(cat "${KEYPASS_FILE:-$HOME/.config/cutpurse/keypass}")"
+
+active() {
+  gnokey query -remote "$REMOTE" vm/qfile -data "$1" >/dev/null 2>&1
+}
+
+for entry in "${PKGS[@]}"; do
+  kind="${entry%% *}"
+  name="${entry##* }"
+  path="gno.land/${kind}/${ADDR}/${name}"
+  dir="$ROOT/realms/$name"
+
+  echo "==> $path"
+  printf '%s\n' "$pass" | gnokey maketx addpkg \
+    -insecure-password-stdin \
+    -remote "$REMOTE" \
+    -chainid "$CHAINID" \
+    -gas-fee "$GAS_FEE" \
+    -gas-wanted "$GAS_WANTED" \
+    -max-deposit "$MAX_DEPOSIT" \
+    -pkgpath "$path" \
+    -pkgdir "$dir" \
+    "$KEY" || { echo "addpkg failed for $path" >&2; exit 1; }
+
+  waited=0
+  until active "$path"; do
+    if [ "$waited" -ge "$WAIT_SECS" ]; then
+      echo "    still inert after ${WAIT_SECS}s; approver has not enabled it yet"
+      break
+    fi
+    sleep 5
+    waited=$((waited + 5))
+  done
+  if active "$path"; then echo "    active"; fi
+done
+
+echo "done"
