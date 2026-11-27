@@ -1,0 +1,13 @@
+{
+  "chain_id": "dev",
+  "deployer": "g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq",
+  "patron": "g1txfv8fxpge9cfc795xcxre6ps7802kc3jspf6z",
+  "thief": "g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq",
+  "loot_ugnot": 5000000,
+  "exhibits": [
+    {"id": 1, "realm": "tavern", "class": "caller identity taken from an argument", "label": "patron tab", "before": 5000000, "after": 0, "note": "tavern till 5000000 -> 0", "patch_refused": true},
+    {"id": 2, "realm": "ledger", "class": "a pointer into live realm state", "label": "patron balance", "before": 5000000, "after": 0, "note": "ledger till 5000000 -> 0", "patch_refused": true},
+    {"id": 3, "realm": "hook", "class": "a caller-supplied callback run under the realm's authority", "label": "vault owner", "before": "g1txfv8fxpge9cfc795xcxre6ps7802kc3jspf6z", "after": "g12av79fy0v8wk8t8su7v39d7nhnm22a0x33rcyz", "note": "the thief's own realm, not a key it holds", "patch_refused": true},
+    {"id": 4, "realm": "teller", "class": "an interface accepted without a canonical-type check", "label": "desk till", "before": 5000000, "after": 0, "note": "credit minted against a forged balance, then cashed out", "patch_refused": true}
+  ]
+}

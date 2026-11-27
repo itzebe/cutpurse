@@ -43,7 +43,9 @@ difference is executable rather than argued.
 | 4 | `teller` | §5.4 interface without a canonical-type check | a forged `Teller` reports unlimited funds and charges nothing | `tellerfix` accepts only its own unexported teller type |
 
 Each row is a real execution, not a description. See [`docs/EXHIBITS.md`](docs/EXHIBITS.md)
-for the call trace of each exploit and the exact guard that stops it.
+for the call trace of each exploit and the exact guard that stops it, or open
+[`docs/museum/index.html`](docs/museum/index.html) — the museum as a page, rendered
+from the recorded run.
 
 ## Run it
 

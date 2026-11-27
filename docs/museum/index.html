@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutpurse &mdash; an executed-attack museum for Gno realms</title>
+<meta name="description" content="Four Gno realms, four executed thefts, four patches that refuse the same call.">
+<style>
+:root {
+  --paper: #f4f1ea;
+  --ink: #14131a;
+  --muted: #6a655c;
+  --rule: #d6cfc0;
+  --theft: #8b1e26;
+  --refuse: #1e5135;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--serif); font-size: 18px; line-height: 1.55;
+}
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px 96px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--ink); outline-offset: 3px;
+}
+.masthead { padding: 64px 0 28px; border-bottom: 2px solid var(--ink); }
+.kicker {
+  font-family: var(--mono); font-size: 12px; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--muted); margin: 0 0 18px;
+}
+h1 {
+  font-size: clamp(40px, 7vw, 68px); line-height: .95; margin: 0 0 14px;
+  font-weight: 600; letter-spacing: -.015em;
+}
+.standfirst { font-size: 21px; margin: 0; max-width: 46ch; color: var(--ink); }
+.meta {
+  display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 26px 0 0;
+  font-family: var(--mono); font-size: 12.5px; color: var(--muted);
+}
+.meta b { color: var(--ink); font-weight: 600; }
+.case {
+  display: grid; grid-template-columns: 76px 1fr; gap: 0 26px;
+  padding: 44px 0 40px; border-bottom: 1px solid var(--rule);
+}
+.case-no {
+  font-family: var(--mono); font-size: 13px; color: var(--theft);
+  letter-spacing: .12em; padding-top: 12px;
+}
+h2 { font-size: clamp(30px, 4.2vw, 42px); line-height: 1.05; margin: 0 0 6px; font-weight: 600; }
+h2 .pkg { font-family: var(--mono); font-size: .62em; letter-spacing: -.01em; }
+.charge { font-style: italic; font-size: 21px; margin: 0 0 4px; }
+.guide {
+  font-family: var(--mono); font-size: 12px; color: var(--muted);
+  letter-spacing: .08em; text-transform: uppercase; margin: 0 0 22px;
+}
+.story { margin: 0 0 26px; max-width: 62ch; }
+.ledger {
+  display: grid; grid-template-columns: 1fr 44px 1fr; align-items: end;
+  gap: 0 10px; padding: 20px 0 22px; border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule); margin-bottom: 22px;
+}
+.cell-label {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--muted); margin: 0 0 6px;
+}
+.value {
+  font-family: var(--mono); font-size: clamp(26px, 4vw, 38px); line-height: 1.1;
+  margin: 0; word-break: break-all; font-variant-numeric: tabular-nums;
+}
+.cell--after .value { color: var(--theft); }
+.cell--after.is-untouched .value { color: var(--ink); }
+.arrow { font-family: var(--mono); font-size: 24px; color: var(--muted); padding-bottom: 6px; text-align: center; }
+.note { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 26px; }
+button {
+  font-family: var(--mono); font-size: 13px; letter-spacing: .04em;
+  background: transparent; color: var(--ink); border: 1px solid var(--ink);
+  padding: 9px 16px; cursor: pointer; min-height: 40px;
+}
+button:hover { background: var(--ink); color: var(--paper); }
+button[disabled] { opacity: .55; cursor: progress; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+button.twin[aria-pressed="true"] { background: var(--refuse); border-color: var(--refuse); color: var(--paper); }
+.live {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.stamp {
+  font-family: var(--mono); font-size: 12px; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--refuse); border: 1px solid var(--refuse);
+  padding: 7px 12px; opacity: 0; transition: opacity .18s ease;
+}
+.stamp.on { opacity: 1; }
+.codes { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.code { margin: 0; min-width: 0; }
+.code figcaption {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--muted);
+  text-transform: uppercase; margin-bottom: 8px; overflow-wrap: anywhere;
+}
+.code figcaption span { color: var(--ink); }
+.code pre {
+  margin: 0; padding: 14px 16px; background: #efeade; border-left: 3px solid var(--rule);
+  font-size: 12px; line-height: 1.55;
+}
+.code--vuln pre { border-left-color: var(--theft); }
+.code--fix pre { border-left-color: var(--refuse); }
+.code code { font-family: var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.decision {
+  font-family: var(--mono); font-size: 13px; margin: 22px 0 0; padding: 12px 0 0;
+  border-top: 1px solid var(--rule); color: var(--ink);
+}
+.decision b { color: var(--refuse); font-weight: 600; }
+.foot { padding-top: 44px; }
+.foot h3 { font-size: 13px; font-family: var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; font-weight: 400; }
+.foot pre {
+  background: #efeade; border-left: 3px solid var(--ink); padding: 14px 16px;
+  overflow-x: auto; font-family: var(--mono); font-size: 13px; margin: 0 0 24px;
+}
+.foot p { max-width: 68ch; }
+.limits { font-size: 15.5px; color: var(--muted); }
+.limits li { margin-bottom: 6px; }
+@media (max-width: 820px) {
+  .wrap { padding: 0 18px 72px; }
+  .case { grid-template-columns: 1fr; gap: 0; }
+  .case-no { padding-top: 0; margin-bottom: 8px; }
+  .ledger { grid-template-columns: 1fr; gap: 14px; }
+  .arrow { display: none; }
+  .codes { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="kicker">Evidence dossier &middot; Gno.land</p>
+    <h1>Cutpurse</h1>
+    <p class="standfirst">Four realms built around one anti-pattern each, robbed by
+    an unprivileged attacker, then handed the same call again after the patch.</p>
+    <p class="meta">
+      <span><b>4</b> exhibits</span>
+      <span><b>4</b> attacks executed</span>
+      <span><b>4</b> patches refused the same call</span>
+      <span>chain <b>dev</b></span>
+      <span>deployer <b>g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq</b></span>
+      <span>loot <b>5,000,000 ugnot</b> per exhibit</span>
+    </p>
+  </header>
+
+      <article class="case" data-realm="tavern">
+        <div class="case-no">01</div>
+        <div>
+          <h2><span class="pkg">realms/</span>tavern</h2>
+          <p class="charge">The caller names the patron.</p>
+          <p class="guide">security guide 5.6</p>
+          <p class="story">PayTab takes the patron as an argument, so the thief settles someone else&#x27;s tab into its own pocket.</p>
+
+          <div class="ledger">
+            <div class="cell cell--before">
+              <p class="cell-label">before &middot; patron tab</p>
+              <p class="value">5,000,000</p>
+            </div>
+            <div class="arrow" aria-hidden="true">&rarr;</div>
+            <div class="cell--after">
+              <p class="cell-label">after &middot; patron tab</p>
+              <p class="value" data-before="5,000,000"
+                 data-after="0">0</p>
+            </div>
+          </div>
+          <p class="note">tavern till 5,000,000 → 0</p>
+
+          <div class="controls">
+            <button type="button" class="run">replay the run</button>
+            <button type="button" class="twin" aria-pressed="false">aim it at the patched twin</button>
+            <span class="stamp" aria-hidden="true">refused</span>
+          </div>
+          <p class="live" aria-live="polite"></p>
+
+          <div class="codes">
+            <figure class="code code--vuln"><figcaption>realms/tavern/tavern.gno <span>PayTab</span></figcaption><pre><code>func PayTab(cur realm, patron address, keeper address, amount int64) {
+	if amount &lt;= 0 {
+		panic(&quot;paytab: amount must be positive&quot;)
+	}
+	if tabs[patron] &lt; amount {
+		panic(&quot;paytab: tab too small&quot;)
+…</code></pre></figure>
+            <figure class="code code--fix"><figcaption>realms/tavernfix/tavernfix.gno <span>PayTab</span></figcaption><pre><code>func PayTab(cur realm, keeper address, amount int64) {
+	if amount &lt;= 0 {
+		panic(&quot;paytab: amount must be positive&quot;)
+	}
+	patron := cur.Previous().Address()
+	if tabs[patron] &lt; amount {
+		panic(&quot;paytab: tab too small&quot;)
+…</code></pre></figure>
+          </div>
+          <p class="decision">the patch is one decision: <b>the patron is cur.Previous().Address(), not an argument</b></p>
+        </div>
+      </article>
+      <article class="case" data-realm="ledger">
+        <div class="case-no">02</div>
+        <div>
+          <h2><span class="pkg">realms/</span>ledger</h2>
+          <p class="charge">A pointer into live realm state.</p>
+          <p class="guide">security guide 5.1</p>
+          <p class="story">AccountOf hands out a *Account from the realm&#x27;s own map, and the exported Transfer method writes through it from outside.</p>
+
+          <div class="ledger">
+            <div class="cell cell--before">
+              <p class="cell-label">before &middot; patron balance</p>
+              <p class="value">5,000,000</p>
+            </div>
+            <div class="arrow" aria-hidden="true">&rarr;</div>
+            <div class="cell--after">
+              <p class="cell-label">after &middot; patron balance</p>
+              <p class="value" data-before="5,000,000"
+                 data-after="0">0</p>
+            </div>
+          </div>
+          <p class="note">ledger till 5,000,000 → 0</p>
+
+          <div class="controls">
+            <button type="button" class="run">replay the run</button>
+            <button type="button" class="twin" aria-pressed="false">aim it at the patched twin</button>
+            <span class="stamp" aria-hidden="true">refused</span>
+          </div>
+          <p class="live" aria-live="polite"></p>
+
+          <div class="codes">
+            <figure class="code code--vuln"><figcaption>realms/ledger/ledger.gno <span>AccountOf</span></figcaption><pre><code>func AccountOf(addr address) *Account {
+	return accounts[addr]
+}</code></pre></figure><figure class="code code--vuln"><figcaption>realms/ledger/ledger.gno <span>Transfer</span></figcaption><pre><code>func (a *Account) Transfer(cur realm, to address, amount int64) {
+	if amount &lt;= 0 {
+		panic(&quot;transfer: amount must be positive&quot;)
+	}
+	if a.Balance &lt; amount {
+		panic(&quot;transfer: insufficient balance&quot;)
+	}
+	a.Balance -= amount
+	banker.NewBanker(banker.BankerTypeRealmSend, cur).SendCoins(
+		cur.Address(),
+		to,
+		chain.Coins{{Denom: &quot;ugnot&quot;, Amount: amount}},
+	)
+}</code></pre></figure>
+            <figure class="code code--fix"><figcaption>realms/ledgerfix/ledgerfix.gno <span>AccountOf</span></figcaption><pre><code>func AccountOf(addr address) AccountView {
+	if acct := accounts[addr]; acct != nil {
+		return AccountView{Owner: acct.owner, Balance: acct.balance}
+	}
+	return AccountView{}
+}</code></pre></figure>
+          </div>
+          <p class="decision">the patch is one decision: <b>AccountOf returns AccountView, a copy, so there is nothing to write through</b></p>
+        </div>
+      </article>
+      <article class="case" data-realm="hook">
+        <div class="case-no">03</div>
+        <div>
+          <h2><span class="pkg">realms/</span>hook</h2>
+          <p class="charge">The realm runs the caller&#x27;s code.</p>
+          <p class="guide">security guide 5.3</p>
+          <p class="story">ApplyHook calls a function the caller supplied, under the vault&#x27;s own authority. That function calls Withdraw, and the owner slot moves to the thief.</p>
+
+          <div class="ledger">
+            <div class="cell cell--before">
+              <p class="cell-label">before &middot; vault owner</p>
+              <p class="value">g1txfv8fxpge9cfc795xcxre6ps7802kc3jspf6z</p>
+            </div>
+            <div class="arrow" aria-hidden="true">&rarr;</div>
+            <div class="cell--after">
+              <p class="cell-label">after &middot; vault owner</p>
+              <p class="value" data-before="g1txfv8fxpge9cfc795xcxre6ps7802kc3jspf6z"
+                 data-after="g12av79fy0v8wk8t8su7v39d7nhnm22a0x33rcyz">g12av79fy0v8wk8t8su7v39d7nhnm22a0x33rcyz</p>
+            </div>
+          </div>
+          <p class="note">the thief&#x27;s own realm, not a key it holds</p>
+
+          <div class="controls">
+            <button type="button" class="run">replay the run</button>
+            <button type="button" class="twin" aria-pressed="false">aim it at the patched twin</button>
+            <span class="stamp" aria-hidden="true">refused</span>
+          </div>
+          <p class="live" aria-live="polite"></p>
+
+          <div class="codes">
+            <figure class="code code--vuln"><figcaption>realms/hook/hook.gno <span>ApplyHook</span></figcaption><pre><code>func ApplyHook(cur realm, fn func(any, address)) {
+	fn(box, cur.Previous().Address())
+}</code></pre></figure>
+            <figure class="code code--fix"><figcaption>realms/hookfix/hookfix.gno <span>SetOwner</span></figcaption><pre><code>func SetOwner(cur realm, addr address) {
+	if cur.Previous().Address() != cur.Address() {
+		panic(&quot;setowner: realm-internal only&quot;)
+	}
+	box.SetOwner(addr)
+	hasOwner = true
+}</code></pre></figure>
+          </div>
+          <p class="decision">the patch is one decision: <b>there is no hook: the owner is set only from inside the realm</b></p>
+        </div>
+      </article>
+      <article class="case" data-realm="teller">
+        <div class="case-no">04</div>
+        <div>
+          <h2><span class="pkg">realms/</span>teller</h2>
+          <p class="charge">An interface with no canonical-type check.</p>
+          <p class="guide">security guide 5.4</p>
+          <p class="story">Draw accepts any value that implements Teller, so the thief passes one that reports an unlimited balance and charges nothing. CashOut then pays the credit from the desk&#x27;s real coins.</p>
+
+          <div class="ledger">
+            <div class="cell cell--before">
+              <p class="cell-label">before &middot; desk till</p>
+              <p class="value">5,000,000</p>
+            </div>
+            <div class="arrow" aria-hidden="true">&rarr;</div>
+            <div class="cell--after">
+              <p class="cell-label">after &middot; desk till</p>
+              <p class="value" data-before="5,000,000"
+                 data-after="0">0</p>
+            </div>
+          </div>
+          <p class="note">credit minted against a forged balance, then cashed out</p>
+
+          <div class="controls">
+            <button type="button" class="run">replay the run</button>
+            <button type="button" class="twin" aria-pressed="false">aim it at the patched twin</button>
+            <span class="stamp" aria-hidden="true">refused</span>
+          </div>
+          <p class="live" aria-live="polite"></p>
+
+          <div class="codes">
+            <figure class="code code--vuln"><figcaption>realms/teller/teller.gno <span>Draw</span></figcaption><pre><code>…
+	if amount &lt;= 0 {
+		panic(&quot;draw: amount must be positive&quot;)
+	}
+	caller := cur.Previous().Address()
+…</code></pre></figure>
+            <figure class="code code--fix"><figcaption>realms/tellerfix/tellerfix.gno <span>Draw</span></figcaption><pre><code>…
+	if amount &lt;= 0 {
+		panic(&quot;draw: amount must be positive&quot;)
+	}
+	if _, ok := t.(*teller); !ok {
+		panic(&quot;draw: not a canonical teller&quot;)
+	}
+	caller := cur.Previous().Address()
+…</code></pre></figure>
+          </div>
+          <p class="decision">the patch is one decision: <b>the accepted type is the realm&#x27;s own unexported one, t.(*teller)</b></p>
+        </div>
+      </article>
+  <footer class="foot" id="reproduce">
+    <h3>Reproduce it</h3>
+    <pre>./scripts/install.sh            # Go + gno v1.8.0 into ~/.cutpurse
+source ~/.cutpurse/env.sh
+gno test ./realms/e2e -v        # the eight tests: four attacks, four refusals
+
+ADDR=&lt;deployer&gt; ./scripts/deploy.sh
+ADDR=&lt;deployer&gt; PATRON=&lt;patron&gt; ./scripts/demo.sh   # writes docs/demo.json</pre>
+    <h3>What this page is</h3>
+    <p>Every number above was read from <code>docs/demo.json</code>, which
+    <code>scripts/demo.sh</code> writes while it runs the attack on a live chain;
+    every code excerpt is cut out of the file named above it. The buttons replay
+    that recorded run &mdash; they do not execute anything.</p>
+    <h3>Honest limits</h3>
+    <ul class="limits">
+      <li>Four classes, not all of them. The security guide lists more, and the README says so.</li>
+      <li>The patched twins are hand-written, not generated.</li>
+      <li>The attacker is a realm, not a wallet: no keys, no roles, no trusted peer.</li>
+      <li>The run was recorded on a local <code>gnodev</code> chain. Onyx runs
+      <code>code_submission_policy = inert</code>, so a submitted realm is stored
+      but not executed until the chain's approver acts.</li>
+    </ul>
+    <p><a href="../../README.md">README</a> &middot;
+       <a href="../EXHIBITS.md">the exhibits in detail</a> &middot;
+       <a href="../DEMO.md">the transcript</a></p>
+  </footer>
+
+</div>
+<script>
+(function () {
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.case').forEach(function (card) {
+    var realm = card.dataset.realm;
+    var before = card.querySelector('.cell--before .value').textContent;
+    var cellAfter = card.querySelector('.cell--after');
+    var after = cellAfter.querySelector('.value');
+    var afterValue = after.dataset.after;
+    var run = card.querySelector('button.run');
+    var twin = card.querySelector('button.twin');
+    var stamp = card.querySelector('.stamp');
+    var live = card.querySelector('.live');
+
+    run.addEventListener('click', function () {
+      if (run.disabled) return;
+      run.disabled = true;
+      after.textContent = before;
+      cellAfter.classList.add('is-untouched');
+      live.textContent = realm + ': before the attack, ' + before;
+      var settle = function () {
+        after.textContent = afterValue;
+        cellAfter.classList.remove('is-untouched');
+        live.textContent = realm + ': after the attack, ' + afterValue;
+        run.disabled = false;
+      };
+      if (still) { settle(); } else { setTimeout(settle, 750); }
+    });
+
+    twin.addEventListener('click', function () {
+      var on = twin.getAttribute('aria-pressed') !== 'true';
+      twin.setAttribute('aria-pressed', on ? 'true' : 'false');
+      stamp.classList.toggle('on', on);
+      live.textContent = on
+        ? realm + ': the patched twin refuses the same call'
+        : realm + ': patched twin result hidden';
+    });
+  });
+})();
+</script>
+</body>
+</html>

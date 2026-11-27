@@ -141,6 +141,7 @@ Next, in order:
 
 ## Links
 
+- The museum as a page: `docs/museum/index.html` (generated from the recorded run)
 - Source: `<repo url>`
 - Transcript: `docs/DEMO.md`
 - Exhibit details: `docs/EXHIBITS.md`

@@ -37,27 +37,27 @@ thief  g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq
 thief balance before: 99981684800
 
 == 1. the forged claim: the caller names the patron ==
-   patron tab  before : (5000000 int64)
-   tavern till before : (5000000 int64)
-   patron tab  after  : (0 int64)
-   tavern till after  : (0 int64)
+   patron tab  before : 5000000
+   tavern till before : 5000000
+   patron tab  after  : 0
+   tavern till after  : 0
    tavernfix          :    refused the same intent
 
 == 2. the borrowed key: a pointer into live state ==
-   patron balance before : (5000000 int64)
-   ledger till    before : (5000000 int64)
-   patron balance after  : (0 int64)
-   ledger till    after  : (0 int64)
+   patron balance before : 5000000
+   ledger till    before : 5000000
+   patron balance after  : 0
+   ledger till    after  : 0
    ledgerfix             :    refused the same intent
 
 == 3. the helpful hook: the vault runs the caller's code ==
-   vault owner before : ("g1txfv8fxpge9cfc795xcxre6ps7802kc3jspf6z" .uverse.address)
-   vault owner after  : ("g12av79fy0v8wk8t8su7v39d7nhnm22a0x33rcyz" .uverse.address)
+   vault owner before : g1txfv8fxpge9cfc795xcxre6ps7802kc3jspf6z
+   vault owner after  : g12av79fy0v8wk8t8su7v39d7nhnm22a0x33rcyz
    hookfix            :    refused the same intent
 
 == 4. the fake teller: an interface without a canonical check ==
-   desk till before : (5000000 int64)
-   desk till after  : (0 int64)
+   desk till before : 5000000
+   desk till after  : 0
    thief credit after cash-out : (0 int64)
    tellerfix                   :    refused the same intent
 
