@@ -12,7 +12,7 @@ import (
 	"strconv"
 )
 
-const pkgPath = "gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/tavern"
+const pkgPath = "gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/tavern"
 
 // tabs is the tavern ledger: each patron's prepaid balance, in ugnot.
 var tabs = map[address]int64{}

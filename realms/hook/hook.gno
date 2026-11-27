@@ -10,7 +10,7 @@ import (
 	"chain/banker"
 	"chain/runtime/unsafe"
 
-	"gno.land/p/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/vaultbox"
+	"gno.land/p/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/vaultbox"
 )
 
 var box = &vaultbox.Box{}

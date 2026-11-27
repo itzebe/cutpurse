@@ -7,15 +7,15 @@ import (
 	"chain"
 	"chain/banker"
 
-	"gno.land/p/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/evil"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/hook"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/hookfix"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/ledger"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/ledgerfix"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/tavern"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/tavernfix"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/teller"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/tellerfix"
+	"gno.land/p/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/evil"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/hook"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/hookfix"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/ledger"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/ledgerfix"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/tavern"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/tavernfix"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/teller"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/tellerfix"
 )
 
 // ---- Exhibit 1: the forged claim -------------------------------------------

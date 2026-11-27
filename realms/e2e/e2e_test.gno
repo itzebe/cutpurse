@@ -5,17 +5,17 @@ import (
 	"chain/banker"
 	"testing"
 
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/attacker"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/hook"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/hookfix"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/ledger"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/ledgerfix"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/tavern"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/tavernfix"
-	"gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/tellerfix"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/attacker"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/hook"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/hookfix"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/ledger"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/ledgerfix"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/tavern"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/tavernfix"
+	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/tellerfix"
 )
 
-const base = "gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/"
+const base = "gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/"
 
 const (
 	e2ePath       = base + "e2e"

@@ -12,7 +12,7 @@ import (
 	"strconv"
 )
 
-const pkgPath = "gno.land/r/g1lfnzlmv8r9mkrqt85r0wr4j03faa7tjvww3alj/ledger"
+const pkgPath = "gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/ledger"
 
 // Account is a patron's running balance.
 type Account struct {
