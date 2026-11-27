@@ -142,6 +142,8 @@ Next, in order:
 ## Links
 
 - The museum as a page: `docs/museum/index.html` (generated from the recorded run)
+- The checker: `./scripts/check.sh <realm tree>` — the same four shapes, found in
+  any realm, falsified against the eight museum realms
 - Source: `<repo url>`
 - Transcript: `docs/DEMO.md`
 - Exhibit details: `docs/EXHIBITS.md`

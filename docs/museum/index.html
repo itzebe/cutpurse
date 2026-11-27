@@ -359,12 +359,16 @@ source ~/.cutpurse/env.sh
 gno test ./realms/e2e -v        # the eight tests: four attacks, four refusals
 
 ADDR=&lt;deployer&gt; ./scripts/deploy.sh
-ADDR=&lt;deployer&gt; PATRON=&lt;patron&gt; ./scripts/demo.sh   # writes docs/demo.json</pre>
+ADDR=&lt;deployer&gt; PATRON=&lt;patron&gt; ./scripts/demo.sh   # writes docs/demo.json
+
+./scripts/check.sh ./realms     # the same four shapes, found in any realm</pre>
     <h3>What this page is</h3>
     <p>Every number above was read from <code>docs/demo.json</code>, which
     <code>scripts/demo.sh</code> writes while it runs the attack on a live chain;
     every code excerpt is cut out of the file named above it. The buttons replay
-    that recorded run &mdash; they do not execute anything.</p>
+    that recorded run &mdash; they do not execute anything. The same four shapes
+    are what <code>./scripts/check.sh</code> looks for in an arbitrary realm, and
+    these eight realms are the test set it is falsified against.</p>
     <h3>Honest limits</h3>
     <ul class="limits">
       <li>Four classes, not all of them. The security guide lists more, and the README says so.</li>

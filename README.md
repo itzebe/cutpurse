@@ -47,6 +47,34 @@ for the call trace of each exploit and the exact guard that stops it, or open
 [`docs/museum/index.html`](docs/museum/index.html) — the museum as a page, rendered
 from the recorded run.
 
+## The checker
+
+A museum you visit once is a curiosity. `./scripts/check.sh` is the part you run
+again: it finds the same four shapes in **any** realm tree and points at the
+exhibit that proves each one.
+
+```
+$ ./scripts/check.sh ./realms
+realms/tavern/tavern.gno:49  §5.6  caller identity taken from an argument
+    PayTab(cur realm, patron address, keeper address, amount int64)
+    tabs[patron] is debited from an address argument, and cur.Previous() never appears in the body
+    demonstrated by: the tavern exhibit (docs/EXHIBITS.md)
+...
+4 findings across 4 realm(s), 13 files scanned
+```
+
+Exit `0` clean, `1` findings, `2` could not run; `-json` for a pipeline. Drop it
+in CI with one line:
+
+```sh
+./scripts/check.sh -json ./realms > cutpurse.json || true
+```
+
+Its test set is the museum itself: each exhibit must fire the rule it
+demonstrates, each patched twin must stay silent, and the whole tree must yield
+exactly four findings. See [`docs/CHECKER.md`](docs/CHECKER.md) for the rules and
+their honest limits — it is a lead generator, not a proof.
+
 ## Run it
 
 Requires the Gno toolchain (`gno`, `gnokey`) built from the gno v1.8.0 tag, and
@@ -92,6 +120,8 @@ ones still waiting. That is a property of the chain, not of this repo.
   says so.
 - **The patched twins are hand-written**, not generated. The museum proves a
   guard works; it does not synthesise the guard.
+- **The checker covers four shapes**, the ones the museum can demonstrate. The
+  guide lists eight; §5.2, §5.5, §5.7 and §5.8 are not covered.
 - **The attacker is a realm**, not an EOA with a wallet UI. It is exactly as
   privileged as any deployed realm: no keys, no roles, no trusted peer.
 - **Two execution paths, both real.** `gno test` runs the real VM with real
@@ -110,6 +140,8 @@ realms/vaultbox    /p/ box type shared by exhibit 3
 realms/evil        /p/ attacker callback for exhibit 3
 realms/attacker    the unprivileged attacker realm
 realms/e2e         the scenario suite that executes every exploit
+tools/checker      the checker, falsified against the eight museum realms
+scripts/report.py  renders docs/museum/index.html from the recorded run
 ```
 
 Built on Gno.land. Not affiliated with the Gno project.
