@@ -47,12 +47,18 @@ for the call trace of each exploit and the exact guard that stops it.
 
 ## Run it
 
-Requires the Gno toolchain (`gno`, `gnokey`) and Go 1.25.
+Requires the Gno toolchain (`gno`, `gnokey`) built from the gno v1.8.0 tag, and
+`GNOROOT` pointing at that checkout — the `gno` CLI refuses to run without it.
 
 ```sh
 git clone <this repo> cutpurse && cd cutpurse
+./scripts/install.sh            # Go + gno v1.8.0 into ~/.cutpurse, nothing system-wide
+source ~/.cutpurse/env.sh
 gno test ./realms/e2e -v
 ```
+
+If you already have a gno checkout, skip the script and set
+`GNOROOT=/path/to/gno` with `gno` on `PATH`.
 
 `gno test` runs the scenario suite: it funds each exhibit through its own
 deposit path, switches identity with `testing.SetRealm`, calls the attacker
