@@ -34,7 +34,7 @@ echo "==> gno, gnokey"
 (cd "$ROOT/gno" && go build -trimpath -o "$ROOT/bin/gnokey" ./gno.land/cmd/gnokey)
 
 echo "==> gnodev (needs a C compiler; optional)"
-if (cd "$ROOT/gno" && go build -trimpath -o "$ROOT/bin/gnodev" ./contribs/gnodev); then
+if (cd "$ROOT/gno/contribs/gnodev" && go build -trimpath -o "$ROOT/bin/gnodev" .); then
   echo "    built"
 else
   echo "    skipped: gnodev needs cgo, the test suite does not"
