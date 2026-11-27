@@ -67,7 +67,7 @@ func CashOut(cur realm) {
 	)
 }
 
-const pkgPath = "gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/teller"
+const pkgPath = "gno.land/r/__DEPLOYER__/teller"
 
 func Till() int64 {
 return banker.NewReadonlyBanker().GetCoin(chain.PackageAddress(pkgPath), "ugnot")

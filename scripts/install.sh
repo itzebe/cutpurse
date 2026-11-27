@@ -4,7 +4,7 @@
 #
 #   ./scripts/install.sh
 #   source ~/.cutpurse/env.sh
-#   gno test ./realms/e2e -v
+#   ./scripts/test.sh -v
 set -euo pipefail
 
 ROOT="${CUTPURSE_HOME:-$HOME/.cutpurse}"
@@ -48,4 +48,4 @@ EOF
 echo
 echo "Done. Now run:"
 echo "  source $ROOT/env.sh"
-echo "  gno test ./realms/e2e -v"
+echo "  ./scripts/test.sh -v"

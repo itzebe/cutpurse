@@ -413,7 +413,7 @@ def render() -> str:
     <h3>Reproduce it</h3>
     <pre>./scripts/install.sh            # Go + gno v1.8.0 into ~/.cutpurse
 source ~/.cutpurse/env.sh
-gno test ./realms/e2e -v        # the eight tests: four attacks, four refusals
+./scripts/test.sh -v        # the eight tests: four attacks, four refusals
 
 ADDR=&lt;deployer&gt; ./scripts/deploy.sh
 ADDR=&lt;deployer&gt; PATRON=&lt;patron&gt; ./scripts/demo.sh   # writes docs/demo.json

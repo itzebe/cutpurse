@@ -1,7 +1,7 @@
 // Package evil is the attacker's /p/ library for exhibit 3.
 package evil
 
-import "gno.land/p/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/vaultbox"
+import "gno.land/p/__DEPLOYER__/vaultbox"
 
 // Take is a TOP-LEVEL /p/ function, not a closure. When the vault invokes it
 // under its own authority, no borrow rule fires, so this body runs with the

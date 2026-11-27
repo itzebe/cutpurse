@@ -9,7 +9,7 @@ import (
 	"strconv"
 )
 
-const pkgPath = "gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/ledgerfix"
+const pkgPath = "gno.land/r/__DEPLOYER__/ledgerfix"
 
 // AccountView is a copy. It carries no methods that write.
 type AccountView struct {

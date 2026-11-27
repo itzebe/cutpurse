@@ -12,18 +12,28 @@ transcript, not an illustration: no line was typed by hand.
 ## Reproduce it
 
 ```sh
-# 1. a chain with two funded accounts
-gnodev local -home ~/.config/gno \
+# 1. two throwaway keys in one keystore, one password file
+./scripts/keys.sh
+export ADDR=$(gnokey list -home ~/.cutpurse/keys/gnokey \
+  | sed -n 's/.*cutpurse (local) - addr: \(g1[a-z0-9]*\).*/\1/p')
+
+# 2. a chain funded with both accounts; gnodev needs a module root to serve
+mkdir -p ~/.cutpurse/chainroot
+printf 'module = "gno.land/r/dev/chainroot"\n' > ~/.cutpurse/chainroot/gnomod.toml
+cd ~/.cutpurse/chainroot && gnodev local -home ~/.cutpurse/keys/gnokey \
   -add-account cutpurse=100000000000ugnot \
   -add-account patron=100000000ugnot \
-  -deploy-key cutpurse -no-examples -no-watch -no-web
+  -deploy-key cutpurse -no-examples -no-watch -no-web &
 
-# 2. eleven packages, dependency order, skipped if already live
-ADDR=<deployer-address> ./scripts/deploy.sh
+# 3. eleven packages, dependency order, skipped if already live
+cd - && ADDR=$ADDR ./scripts/deploy.sh
 
-# 3. the four exhibits and their four patched twins
-ADDR=<deployer-address> PATRON=<patron-address> ./scripts/demo.sh
+# 4. the four exhibits and their four patched twins
+ADDR=$ADDR ./scripts/demo.sh
 ```
+
+`demo.sh` derives both addresses from the keystore, so only `ADDR` is passed.
+The committed `docs/demo.json` was produced by exactly this sequence.
 
 `deploy.sh` refuses to submit a package twice, raises the gas limit for the
 `attacker` package (it imports all eight realm packages and needs ~11.1M gas),

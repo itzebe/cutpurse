@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache-dependency-path: tools/checker/go.mod
+
+      # The gno CLI refuses to run without GNOROOT pointing at a checkout.
+      - name: gno v1.8.0
+        run: |
+          git clone -q --depth 1 --branch v1.8.0 https://github.com/gnolang/gno "$RUNNER_TEMP/gno"
+          (cd "$RUNNER_TEMP/gno" && go build -trimpath -o "$RUNNER_TEMP/bin/gno" ./gnovm/cmd/gno)
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          echo "GNOROOT=$RUNNER_TEMP/gno" >> "$GITHUB_ENV"
+
+      # Four attacks that move money, four twins that refuse.
+      - name: scenario suite
+        run: ./scripts/test.sh -v
+
+      - name: checker tests
+        working-directory: tools/checker
+        run: go test ./...
+
+      - name: checker finds exactly the four exhibits
+        run: |
+          set +e
+          ./scripts/check.sh ./realms > check.txt
+          code=$?
+          cat check.txt
+          [ "$code" -eq 1 ] || { echo "expected exit 1, got $code"; exit 1; }
+          grep -q "4 findings" check.txt || { echo "expected 4 findings"; exit 1; }
+
+      - name: a patched twin is clean
+        run: |
+          ./scripts/check.sh ./realms/tellerfix
+          [ $? -eq 0 ] || { echo "a patched twin produced a finding"; exit 1; }
+
+      - name: museum page regenerates from the evidence
+        run: |
+          python3 -c "import json;d=json.load(open('docs/demo.json'));assert len(d['exhibits'])==4"
+          python3 scripts/report.py
+          test -s docs/museum/index.html
+          git diff --exit-code -- docs/museum/index.html \
+            || { echo "docs/museum/index.html is stale; run scripts/report.py"; exit 1; }

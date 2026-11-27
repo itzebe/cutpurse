@@ -156,7 +156,7 @@ interface promotes methods but does not change the dynamic type.
 ## Running the suite
 
 ```sh
-gno test ./realms/e2e -v
+./scripts/test.sh -v
 ```
 
 The suite funds each exhibit through its own deposit path, switches identity

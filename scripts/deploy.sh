@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
 # Submit every Cutpurse package to a Gno chain in dependency order.
 #
-#   ADDR=g1... ./scripts/deploy.sh
-#   REMOTE=https://rpc.onyx.testnets.gno.land:443 CHAINID=onyx-1 ADDR=g1... ./scripts/deploy.sh
+#   ADDR=g1... ./scripts/deploy.sh                      # local chain
+#   REMOTE=https://rpc.onyx.testnets.gno.land:443 CHAINID=onyx-1 ADDR=g1... \
+#     ./scripts/deploy.sh                               # Onyx
 #
 # On a chain with code_submission_policy=inert (Onyx), a package is stored but
 # stays inert until the chain's approver enables it. This script waits for the
 # package to answer a qfile query, and reports anything still pending.
 set -uo pipefail
 
-REMOTE="${REMOTE:-https://rpc.onyx.testnets.gno.land:443}"
-CHAINID="${CHAINID:-onyx-1}"
+CUTPURSE_HOME="${CUTPURSE_HOME:-$HOME/.cutpurse}"
+REMOTE="${REMOTE:-tcp://127.0.0.1:26657}"
+CHAINID="${CHAINID:-dev}"
 KEY="${KEY:-cutpurse}"
-GNOKEY_HOME="${GNOKEY_HOME:-/workspace/toolchain/keys/gnokey}"
-KEYPASS_FILE="${KEYPASS_FILE:-/workspace/toolchain/keys/keypass}"
+GNOKEY_HOME="${GNOKEY_HOME:-$CUTPURSE_HOME/keys/gnokey}"
+KEYPASS_FILE="${KEYPASS_FILE:-$CUTPURSE_HOME/keys/keypass}"
 GAS_FEE="${GAS_FEE:-1000000ugnot}"
 GAS_WANTED="${GAS_WANTED:-100000000}"
 MAX_DEPOSIT="${MAX_DEPOSIT:-100000000ugnot}"
@@ -25,6 +27,9 @@ if [ -z "${ADDR:-}" ]; then
   echo "ADDR is required: the deployer address used in every package path" >&2
   exit 2
 fi
+
+# Package paths carry the deployer address; materialise the tree for this one.
+TREE="$("$ROOT/scripts/build.sh" "$ADDR")" || exit 2
 
 PKGS=(
   "p vaultbox"
@@ -40,6 +45,10 @@ PKGS=(
   "r attacker"
 )
 
+if [ ! -f "$KEYPASS_FILE" ]; then
+  echo "no password file at $KEYPASS_FILE; run scripts/keys.sh first" >&2
+  exit 2
+fi
 pass="$(cat "$KEYPASS_FILE")"
 
 active() {
@@ -50,7 +59,7 @@ for entry in "${PKGS[@]}"; do
   kind="${entry%% *}"
   name="${entry##* }"
   path="gno.land/${kind}/${ADDR}/${name}"
-  dir="$ROOT/realms/$name"
+  dir="$TREE/realms/$name"
 
   echo "==> $path"
   if active "$path"; then

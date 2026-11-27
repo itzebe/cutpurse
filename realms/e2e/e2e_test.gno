@@ -5,17 +5,17 @@ import (
 	"chain/banker"
 	"testing"
 
-	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/attacker"
-	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/hook"
-	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/hookfix"
-	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/ledger"
-	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/ledgerfix"
-	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/tavern"
-	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/tavernfix"
-	"gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/tellerfix"
+	"gno.land/r/__DEPLOYER__/attacker"
+	"gno.land/r/__DEPLOYER__/hook"
+	"gno.land/r/__DEPLOYER__/hookfix"
+	"gno.land/r/__DEPLOYER__/ledger"
+	"gno.land/r/__DEPLOYER__/ledgerfix"
+	"gno.land/r/__DEPLOYER__/tavern"
+	"gno.land/r/__DEPLOYER__/tavernfix"
+	"gno.land/r/__DEPLOYER__/tellerfix"
 )
 
-const base = "gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/"
+const base = "gno.land/r/__DEPLOYER__/"
 
 const (
 	e2ePath       = base + "e2e"

@@ -11,11 +11,11 @@ set -uo pipefail
 REMOTE="${REMOTE:-tcp://127.0.0.1:26657}"
 CHAINID="${CHAINID:-dev}"
 ADDR="${ADDR:?ADDR must be the deployer address in every package path}"
-PATRON="${PATRON:?PATRON must be the patron address}"
 THIEF_KEY="${THIEF_KEY:-cutpurse}"
 PATRON_KEY="${PATRON_KEY:-patron}"
-HOME_KEYS="${GNOKEY_HOME:-/workspace/toolchain/keys/gnokey}"
-PASS_FILE="${KEYPASS_FILE:-/workspace/toolchain/keys/keypass}"
+CUTPURSE_HOME="${CUTPURSE_HOME:-$HOME/.cutpurse}"
+HOME_KEYS="${GNOKEY_HOME:-$CUTPURSE_HOME/keys/gnokey}"
+PASS_FILE="${KEYPASS_FILE:-$CUTPURSE_HOME/keys/keypass}"
 DEMO_JSON="${DEMO_JSON:-docs/demo.json}"
 LOOT=5000000
 
@@ -28,6 +28,11 @@ addr_of() {
     sed -n "s/.*\b$1 (local) - addr: \(g1[a-z0-9]*\).*/\1/p" | head -1
 }
 THIEF="$(addr_of "$THIEF_KEY")"
+PATRON="${PATRON:-$(addr_of "$PATRON_KEY")}"
+if [ -z "$THIEF" ] || [ -z "$PATRON" ]; then
+  echo "no key for $THIEF_KEY / $PATRON_KEY in $HOME_KEYS; run scripts/keys.sh first" >&2
+  exit 2
+fi
 
 q() {
   gnokey query -remote "$REMOTE" vm/qeval -data "$1" 2>/dev/null | sed -n 's/^data: //p'

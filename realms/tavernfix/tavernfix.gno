@@ -9,7 +9,7 @@ import (
 	"strconv"
 )
 
-const pkgPath = "gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/tavernfix"
+const pkgPath = "gno.land/r/__DEPLOYER__/tavernfix"
 
 var tabs = map[address]int64{}
 var patrons []address

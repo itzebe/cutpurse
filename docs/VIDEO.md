@@ -21,7 +21,7 @@ Have `docs/DEMO.md` open in a second window for the on-chain numbers.
 Type and run:
 
 ```sh
-gno test ./realms/e2e -v
+./scripts/test.sh -v
 ```
 
 Eight lines scroll past, all `--- PASS`. Let them land. This is the whole

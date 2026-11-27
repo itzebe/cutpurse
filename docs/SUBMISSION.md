@@ -72,7 +72,7 @@ can deploy.
 
 ## The demo
 
-`gno test ./realms/e2e -v` — eight passes, no mocks, real VM.
+`./scripts/test.sh -v` — eight passes, no mocks, real VM.
 
 On a running chain (`docs/DEMO.md`), a patron funds each exhibit and an
 unprivileged thief robs it:
@@ -96,14 +96,15 @@ Four exhibits, four thefts, four refusals, one transcript.
 ## How a judge verifies it in 60 seconds
 
 ```sh
-git clone <repo> cutpurse && cd cutpurse
+git clone https://github.com/itzebe/cutpurse && cd cutpurse
 ./scripts/install.sh              # Go + gno v1.8.0 into ~/.cutpurse
 source ~/.cutpurse/env.sh
-gno test ./realms/e2e -v          # 8/8, the exploits actually run
+./scripts/test.sh -v              # 8/8, the exploits actually run
 ```
 
-No keys, no network, nothing installed system-wide. The chain path is two more
-scripts (`scripts/deploy.sh`, `scripts/demo.sh`).
+No keys, no network, nothing installed system-wide. The chain path is three more
+scripts: `scripts/keys.sh` (throwaway keys), `scripts/deploy.sh` (eleven
+packages) and `scripts/demo.sh` (four attacks, four refusals).
 
 ## Why this over the other entries
 

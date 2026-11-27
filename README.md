@@ -11,7 +11,7 @@ refuses the identical call. A fifth realm is the unprivileged attacker. The
 test suite executes every exploit for real and asserts the money moved.
 
 ```
-$ gno test ./realms/e2e -v
+$ ./scripts/test.sh -v
 --- PASS: TestForgedClaimDrainsTheTab
 --- PASS: TestPatchedTavernRefuses
 --- PASS: TestBorrowedPointerDrainsAccount
@@ -81,16 +81,22 @@ Requires the Gno toolchain (`gno`, `gnokey`) built from the gno v1.8.0 tag, and
 `GNOROOT` pointing at that checkout — the `gno` CLI refuses to run without it.
 
 ```sh
-git clone <this repo> cutpurse && cd cutpurse
+git clone https://github.com/itzebe/cutpurse && cd cutpurse
 ./scripts/install.sh            # Go + gno v1.8.0 into ~/.cutpurse, nothing system-wide
 source ~/.cutpurse/env.sh
-gno test ./realms/e2e -v
+./scripts/test.sh -v            # eight tests: four attacks, four refusals
 ```
 
 If you already have a gno checkout, skip the script and set
 `GNOROOT=/path/to/gno` with `gno` on `PATH`.
 
-`gno test` runs the scenario suite: it funds each exhibit through its own
+A Gno package path carries the deployer's address, so the sources keep the
+literal `__DEPLOYER__` where that address belongs and `scripts/build.sh`
+materialises a tree for the address you are actually using. `scripts/test.sh`
+does that with a fixed address and runs `gno test` on the result — no keys, no
+chain, no network.
+
+The suite funds each exhibit through its own
 deposit path, switches identity with `testing.SetRealm`, calls the attacker
 realm, and asserts the thief's balance, the exhibit's balance and the ledger.
 The patched twin is then attacked with the same intent and must panic.
@@ -104,8 +110,14 @@ robs it, and the patched twin is handed the same intent and refuses. The
 recorded transcript is [`docs/DEMO.md`](docs/DEMO.md).
 
 ```sh
-ADDR=g1... ./scripts/deploy.sh            # Onyx by default
-REMOTE=... CHAINID=... ./scripts/deploy.sh
+./scripts/keys.sh                         # two throwaway keys in ~/.cutpurse/keys
+export ADDR=$(gnokey list -home ~/.cutpurse/keys/gnokey \
+  | sed -n 's/.*cutpurse (local) - addr: \(g1[a-z0-9]*\).*/\1/p')
+
+./scripts/deploy.sh                       # local chain (tcp://127.0.0.1:26657)
+./scripts/demo.sh                         # four attacks, four refusals
+REMOTE=https://rpc.onyx.testnets.gno.land:443 CHAINID=onyx-1 \
+  ./scripts/deploy.sh                     # or a public chain
 ```
 
 On chains with `code_submission_policy = inert` (Onyx is one), a submitted
