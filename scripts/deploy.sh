@@ -12,8 +12,10 @@ set -uo pipefail
 REMOTE="${REMOTE:-https://rpc.onyx.testnets.gno.land:443}"
 CHAINID="${CHAINID:-onyx-1}"
 KEY="${KEY:-cutpurse}"
+GNOKEY_HOME="${GNOKEY_HOME:-/workspace/toolchain/keys/gnokey}"
+KEYPASS_FILE="${KEYPASS_FILE:-/workspace/toolchain/keys/keypass}"
 GAS_FEE="${GAS_FEE:-1000000ugnot}"
-GAS_WANTED="${GAS_WANTED:-10000000}"
+GAS_WANTED="${GAS_WANTED:-100000000}"
 MAX_DEPOSIT="${MAX_DEPOSIT:-100000000ugnot}"
 WAIT_SECS="${WAIT_SECS:-90}"
 
@@ -38,7 +40,7 @@ PKGS=(
   "r attacker"
 )
 
-pass="$(cat "${KEYPASS_FILE:-$HOME/.config/cutpurse/keypass}")"
+pass="$(cat "$KEYPASS_FILE")"
 
 active() {
   gnokey query -remote "$REMOTE" vm/qfile -data "$1" >/dev/null 2>&1
@@ -51,8 +53,13 @@ for entry in "${PKGS[@]}"; do
   dir="$ROOT/realms/$name"
 
   echo "==> $path"
+  if active "$path"; then
+    echo "    already active, skipping"
+    continue
+  fi
   printf '%s\n' "$pass" | gnokey maketx addpkg \
     -insecure-password-stdin \
+    -home "$GNOKEY_HOME" \
     -remote "$REMOTE" \
     -chainid "$CHAINID" \
     -gas-fee "$GAS_FEE" \

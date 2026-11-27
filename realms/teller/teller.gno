@@ -8,6 +8,7 @@ package teller
 import (
 	"chain"
 	"chain/banker"
+	"chain/runtime/unsafe"
 )
 
 // Teller is the external balance source the desk draws against.
@@ -16,7 +17,24 @@ type Teller interface {
 	Charge(addr address, amount int64)
 }
 
-var credit = map[address]int64{}
+var (
+	credit   = map[address]int64{}
+	operator address
+)
+
+// Fund tops up the desk's till; the first funder names the operator.
+func Fund(cur realm) {
+	if !cur.Previous().IsUserCall() {
+		panic("fund: only a direct user call")
+	}
+	sent := unsafe.OriginSend()
+	if len(sent) != 1 || sent[0].Denom != "ugnot" || sent[0].Amount <= 0 {
+		panic("fund: send ugnot")
+	}
+	if operator == "" {
+		operator = cur.Previous().Address()
+	}
+}
 
 // Draw credits the caller up to what the teller says they hold.
 //
@@ -47,6 +65,12 @@ func CashOut(cur realm) {
 		caller,
 		chain.Coins{{Denom: "ugnot", Amount: amt}},
 	)
+}
+
+const pkgPath = "gno.land/r/g1mmvktva23ehex85f9w85vqddsdlzr7h5dq94dq/teller"
+
+func Till() int64 {
+return banker.NewReadonlyBanker().GetCoin(chain.PackageAddress(pkgPath), "ugnot")
 }
 
 func CreditOf(addr address) int64 {

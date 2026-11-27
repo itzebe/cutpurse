@@ -62,7 +62,10 @@ The patched twin is then attacked with the same intent and must panic.
 ## Deploy
 
 `scripts/deploy.sh` submits every package to a Gno chain in dependency order
-and waits for each one to become active.
+and waits for each one to become active. `scripts/demo.sh` then runs the four
+exhibits end to end with signed transactions: a patron funds each realm, a thief
+robs it, and the patched twin is handed the same intent and refuses. The
+recorded transcript is [`docs/DEMO.md`](docs/DEMO.md).
 
 ```sh
 ADDR=g1... ./scripts/deploy.sh            # Onyx by default
@@ -83,9 +86,10 @@ ones still waiting. That is a property of the chain, not of this repo.
   guard works; it does not synthesise the guard.
 - **The attacker is a realm**, not an EOA with a wallet UI. It is exactly as
   privileged as any deployed realm: no keys, no roles, no trusted peer.
-- **Test-mode execution.** `gno test` runs the real VM with real realm frames;
-  it is not a live chain. The deploy script and the on-chain realms are the
-  live path.
+- **Two execution paths, both real.** `gno test` runs the real VM with real
+  realm frames and is the fastest way to see every exploit; `scripts/demo.sh`
+  runs the same attacks as signed transactions against a running chain and
+  records what moved. Neither is a static report.
 
 ## Layout
 
